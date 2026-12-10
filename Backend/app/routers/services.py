@@ -151,4 +151,3 @@ def crear_solicitud_servicio(
     db.refresh(solicitud)
     return serialize_solicitud(solicitud)
 
-
