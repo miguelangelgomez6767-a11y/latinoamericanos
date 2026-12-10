@@ -1,0 +1,23 @@
+# Secrets and local environment
+Backend/.env
+**/.env
+!**/.env.example
+Backend/.venv/
+Backend/venv/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Node
+node_modules/
+Frontend/node_modules/
+Frontend/dist/
+
+# Local tooling
+.vscode/
+.idea/
+*.log
+/dist/
+*.zip

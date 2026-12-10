@@ -1,0 +1,29 @@
+from typing import Optional
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    DATABASE_URL: str
+    SECRET_KEY: str
+    ALGORITHM: str = "HS256"
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 120
+    FRONTEND_URL: str = "http://localhost:5173"
+    WOMPI_PUBLIC_KEY: Optional[str] = None
+    WOMPI_INTEGRITY_SECRET: Optional[str] = None
+    WOMPI_EVENTS_SECRET: Optional[str] = None
+    SMTP_HOST: Optional[str] = None
+    SMTP_PORT: int = 587
+    SMTP_USERNAME: Optional[str] = None
+    SMTP_PASSWORD: Optional[str] = None
+    SMTP_FROM_EMAIL: Optional[str] = None
+    PASSWORD_RESET_DEV_MODE: bool = False
+
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8-sig",
+        extra="ignore",
+    )
+
+
+settings = Settings()

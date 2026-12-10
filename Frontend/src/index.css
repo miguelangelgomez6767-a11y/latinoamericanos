@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+:root {
+  --brand-primary: #991b1b;     /* Rojo terracota / ají */
+  --brand-secondary: #d97706;   /* Ámbar / maíz dorado */
+  --brand-dark: #1f2937;        /* Carbón cálido */
+  --brand-light: #fffbeb;       /* Crema suave */
+}
+
+body {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--brand-light);
+  color: var(--brand-dark);
+}
