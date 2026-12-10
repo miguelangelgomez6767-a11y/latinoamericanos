@@ -35,6 +35,29 @@ function BrandLogo() {
   );
 }
 
+function CartIcon({ count }) {
+  return (
+    <span className="relative inline-flex items-center" aria-label={`Carrito de compras, ${count} productos`}>
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="h-5 w-5"
+        aria-hidden="true"
+      >
+        <circle cx="9" cy="20" r="1" />
+        <circle cx="19" cy="20" r="1" />
+        <path d="M3 4h2l2.4 10.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.6L20 8H6" />
+      </svg>
+      <span className="ml-1 min-w-4 text-center text-xs font-bold">{count}</span>
+    </span>
+  );
+}
+
 export default function Navbar({ usuario, onLogout, cartCount = 0 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const navigate = useNavigate();
@@ -75,7 +98,7 @@ export default function Navbar({ usuario, onLogout, cartCount = 0 }) {
               Servicios
             </NavLink>
             <NavLink to="/carrito" className={navLinkClass}>
-              Carrito ({cartCount})
+              <CartIcon count={cartCount} />
             </NavLink>
             <NavLink to="/quienes-somos" className={navLinkClass}>
               ¿Quiénes Somos?
@@ -164,7 +187,7 @@ export default function Navbar({ usuario, onLogout, cartCount = 0 }) {
               Servicios
             </NavLink>
             <NavLink to="/carrito" className={navLinkClass} onClick={() => setMenuOpen(false)}>
-              Carrito ({cartCount})
+              <CartIcon count={cartCount} />
             </NavLink>
             <NavLink to="/quienes-somos" className={navLinkClass} onClick={() => setMenuOpen(false)}>
               ¿Quiénes Somos?
