@@ -1,122 +1,150 @@
 # Latinoamericanos
 
-Aplicación de restaurante con catálogo React/Vite y API FastAPI/PostgreSQL. Incluye registro e inicio de sesión, gestión de platos y pedidos, checkout, integración opcional de pagos Wompi, servicios cotizables y un asistente de preguntas frecuentes.
+Aplicación de comercio gastronómico desarrollada con React + Vite, FastAPI y PostgreSQL.
+Permite consultar platos y servicios, administrar un carrito, crear pedidos, pagar con Wompi,
+consultar el historial de compras y atender preguntas frecuentes con un asistente virtual.
 
-El dominio incluye usuarios y roles con permisos, catálogo de platos, servicios gastronómicos,
-solicitudes de cotización, pedidos, detalles de entrega, pagos y mensajes de contacto. Las
-solicitudes de servicio quedan asociadas al usuario autenticado y el historial permite consultar
-su estado de atención.
+## Funcionalidades
 
-La estructura de datos y sus relaciones están documentadas en
-[docs/modelo-entidad-relacion.md](docs/modelo-entidad-relacion.md).
+- Catálogo con búsqueda, categorías, detalles, disponibilidad y precios.
+- Carrito persistente con cantidades, subtotal, total y validación de disponibilidad.
+- Checkout autenticado con datos de entrega y creación segura del pedido.
+- Integración con Wompi para pruebas: creación de referencia, redirección, consulta de estado
+  y procesamiento de webhooks con firma.
+- Historial de pedidos para clientes y gestión administrativa con filtros y reportes.
+- Servicios con información, condiciones, cotización y seguimiento de solicitudes.
+- Chatbot con respuestas locales, preguntas sugeridas, reinicio e indicador de procesamiento.
+- Autenticación, registro, recuperación de contraseña y controles por roles/permisos.
+- Panel administrativo para usuarios, roles, platos, servicios y pedidos.
 
-## Despliegue en Render
+## Tecnologías
 
-- Aplicación web: https://latinoamericanos-web.onrender.com
-- API: https://latinoamericanos-api.onrender.com
-- Documentación Swagger: https://latinoamericanos-api.onrender.com/docs
-- Repositorio: https://github.com/miguelangelgomez6767-a11y/latinoamericanos
+- Frontend: React 19, Vite 8, React Router, Tailwind CSS 4.
+- Backend: Python 3.12, FastAPI, SQLAlchemy, Pydantic y Uvicorn.
+- Base de datos: PostgreSQL.
+- Pagos: Wompi.
+- Hosting: Render.
 
-El despliegue usa el archivo `render.yaml` para crear el sitio estático y el servicio
-FastAPI. El backend ejecuta `app.db.bootstrap` durante el primer despliegue para crear
-las tablas, aplicar los valores por defecto y cargar los datos iniciales. La conexión
-PostgreSQL se configura mediante `DATABASE_URL`; no se incluyen credenciales en el
-repositorio.
+## Estructura
 
-Para habilitar el panel administrativo en un entorno nuevo, configura
-`ADMIN_INITIAL_PASSWORD` con una contraseña segura. El bootstrap actualiza la cuenta
-`admin@latinoamericanos.com` sin guardar esa contraseña en el repositorio. Cambia la
-contraseña después del primer acceso.
-
-## Requisitos
-
-- Node.js compatible con Vite 8
-- Python 3.10 o superior
-- PostgreSQL
+```text
+Frontend/       Aplicación React
+Backend/
+  app/          API, modelos, rutas y configuración
+  database.sql  Esquema y datos iniciales
+  tests/        Pruebas del backend
+docs/           Documentación técnica
+render.yaml     Despliegue de frontend y backend
+```
 
 ## Configuración local
 
-1. Crea una base de datos PostgreSQL llamada `latinoamericanos_db` y ejecuta `Backend/database.sql`.
-2. Desde `Backend`, copia `.env.example` como `.env` y configura `DATABASE_URL` y un `SECRET_KEY aleatorio y privado`.
-3. En PowerShell:
+### Requisitos
 
-   ```powershell
-   cd Backend
-   py -m venv .venv
-   .\.venv\Scripts\Activate.ps1
-   pip install -r requirements.txt
-   uvicorn app.main:app --reload
-   ```
+- Node.js compatible con Vite 8.
+- Python 3.10 o superior.
+- PostgreSQL.
 
-4. En otra terminal, desde `Frontend`:
+### Base de datos
 
-   ```powershell
-   Copy-Item .env.example .env
-   npm install
-   npm run dev
-   ```
+1. Crea una base de datos llamada `latinoamericanos_db`.
+2. Ejecuta `Backend/database.sql`.
+3. Configura `Backend/.env` a partir de `Backend/.env.example`.
 
-La aplicación local queda en `http://localhost:5173` y la documentación de la API en `http://127.0.0.1:8000/docs`. Si utilizas otros puertos o dominios, configura `VITE_API_URL` y `FRONTEND_URL` para que coincidan.
+No publiques archivos `.env`. Las variables de Wompi deben contener las llaves del ambiente de
+pruebas únicamente durante el desarrollo.
 
-## Pagos de prueba con Wompi
+### Backend
 
-Los pedidos se pueden crear sin credenciales de pago. Para habilitar la redirección de prueba, agrega al `.env` del backend las credenciales Sandbox obtenidas de tu cuenta Wompi:
-
-```dotenv
-WOMPI_PUBLIC_KEY=pub_test_REEMPLAZAR
-WOMPI_INTEGRITY_SECRET=test_integrity_REEMPLAZAR
-WOMPI_EVENTS_SECRET=test_events_REEMPLAZAR
-FRONTEND_URL=http://localhost:5173
+```powershell
+cd Backend
+py -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m app.db.bootstrap
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
-Configura en Wompi el webhook público `https://TU_API/pagos/webhook`; el resultado del checkout regresa a `/pago/resultado`. Nunca publiques llaves privadas ni uses credenciales de producción en pruebas. La aprobación del pedido ocurre al recibir y verificar el evento firmado de Wompi.
+La documentación estará disponible en `http://127.0.0.1:8000/docs`.
 
-## Recuperación de contraseña por correo
-
-El backend envía enlaces de restablecimiento de un solo uso, con vencimiento a los 30 minutos. Para activarlo, configura un servidor SMTP en `Backend/.env` (por ejemplo, una cuenta de correo con contraseña de aplicación):
-
-```dotenv
-SMTP_HOST=smtp.gmail.com
-SMTP_PORT=587
-SMTP_USERNAME=tu-correo@gmail.com
-SMTP_PASSWORD=tu_contrasena_de_aplicacion
-SMTP_FROM_EMAIL=tu-correo@gmail.com
-FRONTEND_URL=http://localhost:5173
-```
-
-Reinicia el backend tras guardar la configuración. No compartas ni publiques la contraseña SMTP. Sin estas variables, el formulario informa que el servicio de correo aún no está configurado.
-
-Para probar el flujo local sin enviar correos, define `PASSWORD_RESET_DEV_MODE=true` en `Backend/.env` y reinicia el backend. Al solicitar la recuperación desde `127.0.0.1` o `localhost`, el formulario mostrará el enlace de prueba. Este modo está limitado a solicitudes locales y no debe habilitarse en producción; vuelve a `false` para usar SMTP.
-
-## Comprobaciones
+### Frontend
 
 ```powershell
 cd Frontend
+npm install
+npm run dev
+```
+
+La aplicación estará disponible en `http://127.0.0.1:5173`. El archivo `Frontend/.env.example`
+contiene la URL local del backend.
+
+## Variables de entorno
+
+### Backend
+
+| Variable | Uso |
+| --- | --- |
+| `DATABASE_URL` | Conexión PostgreSQL |
+| `SECRET_KEY` | Firma de tokens JWT |
+| `ALGORITHM` | Algoritmo JWT; por defecto `HS256` |
+| `ACCESS_TOKEN_EXPIRE_MINUTES` | Duración de sesión |
+| `FRONTEND_URL` | Origen permitido por CORS y URL de retorno |
+| `WOMPI_PUBLIC_KEY` | Llave pública de prueba o producción |
+| `WOMPI_INTEGRITY_SECRET` | Firma de integridad del checkout |
+| `WOMPI_EVENTS_SECRET` | Validación de webhooks |
+| `WOMPI_API_BASE_URL` | Opcional; permite usar un endpoint explícito |
+| `SMTP_*` | Configuración de correo de recuperación |
+| `PASSWORD_RESET_DEV_MODE` | Activa el enlace local de recuperación |
+| `ADMIN_INITIAL_PASSWORD` | Contraseña inicial para bootstrap administrativo |
+
+### Frontend
+
+| Variable | Uso |
+| --- | --- |
+| `VITE_API_URL` | URL pública o local del backend |
+
+## Wompi
+
+1. Crea una cuenta de pruebas y obtiene las llaves públicas, de integridad y de eventos.
+2. Configura las tres llaves en el backend; nunca las incluyas en el frontend.
+3. Configura el webhook de Wompi en `/pagos/webhook`.
+4. Usa `pub_test_...` para que el backend seleccione automáticamente el ambiente sandbox.
+5. El resultado de pago se consulta desde el backend y se actualiza mediante el webhook.
+
+## Verificación
+
+```powershell
+cd Backend
+python -m unittest discover -s tests -v
+
+cd ..\Frontend
 npm run lint
 npm run build
 ```
 
-El backend expone Swagger para validar las rutas y requiere que PostgreSQL esté disponible al iniciar.
-
-## Publicar el código en GitHub
-
-Crea un repositorio vacío en tu cuenta de GitHub. Desde la carpeta raíz del proyecto, ejecuta:
-
-```powershell
-git init
-git add .
-git commit -m "Completa tercer avance de comercio electrónico"
-git branch -M main
-git remote add origin https://github.com/TU_USUARIO/TU_REPOSITORIO.git
-git push -u origin main
-```
-
-Reemplaza la URL por la de tu repositorio. El `.gitignore` excluye archivos `.env`, dependencias, compilaciones y archivos ZIP; confirma antes de publicar que no hayas añadido credenciales.
-
 ## Despliegue
 
-Despliega `Frontend` como sitio estático, definiendo `VITE_API_URL` con la URL HTTPS de la API antes de construirlo. Despliega `Backend` como servicio ASGI con `uvicorn app.main:app --host 0.0.0.0 --port $PORT`; configura las variables del backend, un PostgreSQL administrado, `FRONTEND_URL` y CORS para los dominios reales. Añade el webhook de Wompi solo cuando la API sea accesible públicamente. No incluyas archivos `.env` en Git.
+- Repositorio:
+  https://github.com/miguelangelgomez6767-a11y/latinoamericanos
+- Aplicación:
+  https://latinoamericanos-web.onrender.com
+- API:
+  https://latinoamericanos-api.onrender.com
+- Swagger:
+  https://latinoamericanos-api.onrender.com/docs
 
-El archivo `render.yaml` prepara el Frontend estático y el Backend como servicios separados en Render. Al crear el Blueprint, proporciona `DATABASE_URL` y la URL pública final del Frontend como `FRONTEND_URL`. Antes de registrar usuarios, ejecuta una vez `Backend/database.sql` sobre esa base de datos desde la consola SQL del proveedor. Configura las llaves Sandbox de Wompi y las variables SMTP desde el panel de Render si vas a habilitar esos servicios; no las agregues al repositorio. Revisa el plan y los límites vigentes de la plataforma antes de confirmar la creación de recursos.
+`render.yaml` crea el frontend y el backend. Configura las variables sensibles desde el panel de
+Render; el archivo no contiene valores reales. El build del backend ejecuta el bootstrap para
+crear o actualizar las tablas y cargar datos iniciales.
 
-Las cuentas de GitHub, hosting, dominio y Wompi son del propietario del proyecto. El archivo de despliegue deja la infraestructura preparada, pero publicar y verificar una URL pública requiere acceso a esas cuentas y sus credenciales.
+## Evidencias del tercer avance
+
+- Frontend y backend separados y publicados.
+- API REST documentada con Swagger.
+- Flujo completo de catálogo, producto, carrito, checkout, pedido y pago.
+- Estados de pago pendientes, aprobados, rechazados y cancelados.
+- Gestión de pedidos con filtros, búsqueda, actualización y reporte de ventas.
+- Chatbot disponible en todas las páginas.
+- Modelo entidad-relación actualizado en `docs/modelo-entidad-relacion.md`.
+- Variables de entorno documentadas sin secretos.
+- Pruebas automatizadas del backend y validaciones de lint/build del frontend.

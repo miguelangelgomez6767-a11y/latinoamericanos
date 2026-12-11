@@ -2,6 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import { apiRequest } from "../services/api";
 
 const WELCOME = "¡Hola! Soy el asistente de Latinoamericanos. Puedo ayudarte con platos, servicios, compras, pagos y pedidos.";
+const QUICK_QUESTIONS = [
+  "¿Qué platos disponibles tienen?",
+  "¿Cómo hago una compra?",
+  "¿Qué métodos de pago aceptan?",
+  "¿Cuál es el estado de mis pedidos?",
+];
 
 export default function ChatBot() {
   const [open, setOpen] = useState(false);
@@ -67,6 +73,19 @@ export default function ChatBot() {
             {processing && <p className="text-xs text-stone-500" role="status">El asistente está escribiendo…</p>}
             {error && <p className="rounded-lg border border-red-300 bg-red-50 p-2 text-xs text-red-800" role="alert">{error}</p>}
             <div ref={endOfMessages} />
+          </div>
+          <div className="flex gap-2 overflow-x-auto border-t border-stone-200 bg-white px-3 pt-3" aria-label="Preguntas sugeridas">
+            {QUICK_QUESTIONS.map((suggestion) => (
+              <button
+                key={suggestion}
+                type="button"
+                disabled={processing}
+                onClick={() => setQuestion(suggestion)}
+                className="shrink-0 rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-semibold text-red-950 hover:bg-amber-100 disabled:opacity-50"
+              >
+                {suggestion}
+              </button>
+            ))}
           </div>
           <form onSubmit={send} className="flex gap-2 border-t border-stone-200 bg-white p-3">
             <label htmlFor="chat-question" className="sr-only">Escribe tu pregunta</label>

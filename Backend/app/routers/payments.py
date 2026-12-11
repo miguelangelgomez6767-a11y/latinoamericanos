@@ -1,10 +1,14 @@
 import hashlib
 import hmac
+import json
 import secrets
 from datetime import datetime
 from decimal import Decimal
 from typing import Any, Dict
 from urllib.parse import urlencode
+from urllib.error import HTTPError, URLError
+from urllib.request import Request as HttpRequest
+from urllib.request import urlopen
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session, selectinload
@@ -25,6 +29,49 @@ def _payment_state(value: str) -> str:
         "ERROR": "rechazada",
         "PENDING": "pendiente",
     }.get(value.upper(), "pendiente")
+
+
+def _sync_wompi_payment(payment: Pago, db: Session) -> None:
+    if payment.estado != "pendiente" or not settings.WOMPI_PUBLIC_KEY:
+        return
+
+    url = (
+        f"{settings.wompi_api_url}/transactions"
+        f"?{urlencode({'reference': payment.referencia})}"
+    )
+    request = HttpRequest(
+        url,
+        headers={
+            "Authorization": f"Bearer {settings.WOMPI_PUBLIC_KEY}",
+            "Accept": "application/json",
+        },
+    )
+    try:
+        with urlopen(request, timeout=10) as response:
+            payload = json.load(response)
+    except (HTTPError, URLError, TimeoutError, json.JSONDecodeError) as error:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="No fue posible consultar el estado de la transacción en Wompi.",
+        ) from error
+
+    transactions = payload.get("data") if isinstance(payload, dict) else None
+    if not isinstance(transactions, list) or not transactions:
+        return
+
+    transaction = transactions[0]
+    if not isinstance(transaction, dict) or not transaction.get("status"):
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="Wompi respondió sin un estado válido para la transacción.",
+        )
+
+    payment.transaccion_id = str(transaction.get("id") or payment.transaccion_id or "")
+    payment.estado = _payment_state(str(transaction["status"]))
+    payment.actualizado_en = datetime.utcnow()
+    if payment.estado == "aprobada":
+        payment.pedido.estado = "confirmado"
+    db.commit()
 
 
 @router.post("/pedido/{pedido_id}/iniciar")
@@ -107,6 +154,7 @@ def consultar_pago(
         and current_user.rol.nombre.lower() not in {"administrador", "empleado"}
     ):
         raise HTTPException(status_code=403, detail="No puedes consultar esta transacción.")
+    _sync_wompi_payment(payment, db)
     return {
         "referencia": payment.referencia,
         "transaccion_id": payment.transaccion_id,

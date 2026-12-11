@@ -23,6 +23,14 @@ services:
         value: "false"
       - key: ADMIN_INITIAL_PASSWORD
         sync: false
+      - key: WOMPI_PUBLIC_KEY
+        sync: false
+      - key: WOMPI_INTEGRITY_SECRET
+        sync: false
+      - key: WOMPI_EVENTS_SECRET
+        sync: false
+      - key: WOMPI_API_BASE_URL
+        sync: false
 
   - type: web
     runtime: static

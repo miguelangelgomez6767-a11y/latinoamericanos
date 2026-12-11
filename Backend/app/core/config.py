@@ -12,6 +12,7 @@ class Settings(BaseSettings):
     WOMPI_PUBLIC_KEY: Optional[str] = None
     WOMPI_INTEGRITY_SECRET: Optional[str] = None
     WOMPI_EVENTS_SECRET: Optional[str] = None
+    WOMPI_API_BASE_URL: Optional[str] = None
     SMTP_HOST: Optional[str] = None
     SMTP_PORT: int = 587
     SMTP_USERNAME: Optional[str] = None
@@ -33,6 +34,14 @@ class Settings(BaseSettings):
             return url
         host = url if "." in url else f"{url}.onrender.com"
         return f"https://{host}"
+
+    @property
+    def wompi_api_url(self) -> str:
+        if self.WOMPI_API_BASE_URL:
+            return self.WOMPI_API_BASE_URL.rstrip("/")
+        if (self.WOMPI_PUBLIC_KEY or "").startswith("pub_test_"):
+            return "https://sandbox.wompi.co/v1"
+        return "https://production.wompi.co/v1"
 
 
 settings = Settings()
