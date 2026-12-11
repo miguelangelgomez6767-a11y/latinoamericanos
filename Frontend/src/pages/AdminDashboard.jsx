@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { apiRequest } from "../services/api";
 import { DISH_IMAGE_OPTIONS } from "../services/catalog";
 import AdminOrders from "./AdminOrders";
+import AdminServices from "./AdminServices";
 import { isValidPersonName } from "../validation";
 
 const INITIAL_PLATO_FORM = {
@@ -50,6 +51,8 @@ export default function AdminDashboard({ usuario }) {
   const canManageRoles =
     roleName === "administrador" || permissions.has("roles.gestionar");
   const canManageOrders = roleName === "administrador" || roleName === "empleado";
+  const canManageServices =
+    roleName === "administrador" || permissions.has("servicios.gestionar");
   const canViewDishes = roleName === "administrador" || permissions.has("platos.leer");
   const canCreateDish =
     roleName === "administrador" || permissions.has("platos.crear");
@@ -422,6 +425,20 @@ export default function AdminDashboard({ usuario }) {
               </button>
             )}
 
+            {canManageServices && (
+              <button
+                type="button"
+                onClick={() => setActiveTab("servicios")}
+                className={`px-3.5 py-2.5 rounded-lg text-sm font-semibold text-left transition cursor-pointer whitespace-nowrap ${
+                  activeTab === "servicios"
+                    ? "bg-amber-500 text-stone-950"
+                    : "text-stone-200 hover:bg-stone-800"
+                }`}
+              >
+                🍽️ Gestión de Servicios
+              </button>
+            )}
+
             {canManageUsers && (
               <button
                 type="button"
@@ -523,6 +540,7 @@ export default function AdminDashboard({ usuario }) {
         )}
 
         {activeTab === "pedidos" && canManageOrders && <AdminOrders />}
+        {activeTab === "servicios" && canManageServices && <AdminServices />}
 
         {/* MÓDULO 1: PLATOS */}
         {activeTab === "platos" && canViewDishes && (

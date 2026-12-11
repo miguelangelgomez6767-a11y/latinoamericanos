@@ -7,6 +7,9 @@ solicitudes de cotización, pedidos, detalles de entrega, pagos y mensajes de co
 solicitudes de servicio quedan asociadas al usuario autenticado y el historial permite consultar
 su estado de atención.
 
+La estructura de datos y sus relaciones están documentadas en
+[docs/modelo-entidad-relacion.md](docs/modelo-entidad-relacion.md).
+
 ## Requisitos
 
 - Node.js compatible con Vite 8

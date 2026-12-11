@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -12,7 +12,9 @@ from app.schemas.schemas import (
     ServicioOut,
     ServicioUpdate,
     SolicitudServicioCreate,
+    SolicitudServicioAdminOut,
     SolicitudServicioOut,
+    SolicitudServicioEstadoUpdate,
 )
 
 router = APIRouter(prefix="/servicios", tags=["Servicios"])
@@ -43,6 +45,12 @@ def serialize_solicitud(solicitud: SolicitudServicio) -> dict:
     }
 
 
+def require_service_manager(
+    current_user: Usuario = Depends(require_permission("servicios.gestionar")),
+) -> Usuario:
+    return current_user
+
+
 @router.get("", response_model=List[ServicioOut])
 def listar_servicios(
     incluir_inactivos: bool = Query(default=False),
@@ -66,6 +74,48 @@ def listar_mis_solicitudes(
         .all()
     )
     return [serialize_solicitud(solicitud) for solicitud in solicitudes]
+
+
+@router.get("/admin/solicitudes", response_model=List[SolicitudServicioAdminOut])
+def listar_solicitudes_admin(
+    db: Session = Depends(get_db),
+    _: Usuario = Depends(require_service_manager),
+):
+    solicitudes = (
+        db.query(SolicitudServicio)
+        .order_by(SolicitudServicio.creado_en.desc())
+        .all()
+    )
+    return [
+        {
+            **serialize_solicitud(solicitud),
+            "cliente_nombre": (
+                f"{solicitud.usuario.nombre} {solicitud.usuario.apellido}"
+            ),
+            "cliente_email": solicitud.usuario.email,
+        }
+        for solicitud in solicitudes
+    ]
+
+
+@router.patch("/admin/solicitudes/{solicitud_id}/estado", response_model=SolicitudServicioOut)
+def actualizar_estado_solicitud(
+    solicitud_id: int,
+    payload: SolicitudServicioEstadoUpdate,
+    db: Session = Depends(get_db),
+    _: Usuario = Depends(require_service_manager),
+):
+    solicitud = (
+        db.query(SolicitudServicio)
+        .filter(SolicitudServicio.id == solicitud_id)
+        .first()
+    )
+    if not solicitud:
+        raise HTTPException(status_code=404, detail="Solicitud no encontrada.")
+    solicitud.estado = payload.estado
+    db.commit()
+    db.refresh(solicitud)
+    return serialize_solicitud(solicitud)
 
 
 @router.get("/{servicio_id}", response_model=ServicioOut)
@@ -138,7 +188,10 @@ def crear_solicitud_servicio(
     )
     if not servicio:
         raise HTTPException(status_code=404, detail="Servicio no encontrado o no disponible.")
-    if payload.fecha_evento and payload.fecha_evento < datetime.utcnow():
+    event_date = payload.fecha_evento
+    if event_date and event_date.tzinfo is None:
+        event_date = event_date.replace(tzinfo=timezone.utc)
+    if event_date and event_date < datetime.now(timezone.utc):
         raise HTTPException(status_code=422, detail="La fecha del evento debe ser futura.")
 
     solicitud = SolicitudServicio(

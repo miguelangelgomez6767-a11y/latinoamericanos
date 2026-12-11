@@ -251,6 +251,18 @@ class SolicitudServicioOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class SolicitudServicioAdminOut(SolicitudServicioOut):
+    cliente_nombre: str
+    cliente_email: EmailStr
+
+
+class SolicitudServicioEstadoUpdate(InputModel):
+    estado: str = Field(
+        ...,
+        pattern="^(recibida|en_revision|cotizada|confirmada|cancelada)$",
+    )
+
+
 class PedidoItemCreate(BaseModel):
     plato_id: int = Field(..., gt=0)
     cantidad: int = Field(..., ge=1, le=99)
