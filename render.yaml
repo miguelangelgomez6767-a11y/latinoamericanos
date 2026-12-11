@@ -26,7 +26,6 @@ services:
   - type: web
     runtime: static
     name: latinoamericanos-web
-    plan: free
     rootDir: Frontend
     buildCommand: npm install && npm run build
     staticPublishPath: dist
