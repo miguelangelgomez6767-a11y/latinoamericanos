@@ -71,7 +71,7 @@ def iniciar_pago(
                 "amount-in-cents": amount,
                 "reference": payment.referencia,
                 "signature:integrity": signature,
-                "redirect-url": f"{settings.FRONTEND_URL.rstrip('/')}/pago/resultado",
+                "redirect-url": f"{settings.frontend_origin}/pago/resultado",
             }
         )
         checkout_url = f"https://checkout.wompi.co/p/?{query}"

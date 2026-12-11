@@ -171,7 +171,7 @@ def recover_password(
         db.add(reset_token)
         db.commit()
         reset_url = (
-            f"{settings.FRONTEND_URL.rstrip('/')}/restablecer-contrasena"
+            f"{settings.frontend_origin}/restablecer-contrasena"
             f"?token={quote(raw_token, safe='')}"
         )
         if development_mode:

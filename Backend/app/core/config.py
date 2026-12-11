@@ -25,5 +25,12 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
+    @property
+    def frontend_origin(self) -> str:
+        url = self.FRONTEND_URL.strip().rstrip("/")
+        if url.startswith(("http://", "https://")):
+            return url
+        return f"https://{url}"
+
 
 settings = Settings()
