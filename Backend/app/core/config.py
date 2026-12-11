@@ -30,7 +30,8 @@ class Settings(BaseSettings):
         url = self.FRONTEND_URL.strip().rstrip("/")
         if url.startswith(("http://", "https://")):
             return url
-        return f"https://{url}"
+        host = url if "." in url else f"{url}.onrender.com"
+        return f"https://{host}"
 
 
 settings = Settings()

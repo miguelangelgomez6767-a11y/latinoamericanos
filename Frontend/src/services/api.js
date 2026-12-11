@@ -1,7 +1,9 @@
 const configuredApiUrl = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
 const API_URL = /^https?:\/\//i.test(configuredApiUrl)
   ? configuredApiUrl.replace(/\/$/, "")
-  : `https://${configuredApiUrl.replace(/\/$/, "")}`;
+  : `https://${configuredApiUrl.includes(".")
+      ? configuredApiUrl.replace(/\/$/, "")
+      : `${configuredApiUrl.replace(/\/$/, "")}.onrender.com`}`;
 
 const FIELD_LABELS = {
   nombre: "Nombre",
