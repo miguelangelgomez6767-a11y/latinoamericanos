@@ -3,7 +3,14 @@ import { apiRequest, getToken } from "../services/api";
 
 function readStoredUser() {
   const saved = localStorage.getItem("usuario") || sessionStorage.getItem("usuario");
-  return saved ? JSON.parse(saved) : null;
+  if (!saved) return null;
+  try {
+    const parsed = JSON.parse(saved);
+    return parsed && typeof parsed === "object" ? parsed : null;
+  } catch {
+    clearStoredSession();
+    return null;
+  }
 }
 
 function clearStoredSession() {

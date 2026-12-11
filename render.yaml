@@ -22,6 +22,8 @@ services:
           property: host
       - key: PASSWORD_RESET_DEV_MODE
         value: "false"
+      - key: ADMIN_INITIAL_PASSWORD
+        sync: false
 
   - type: web
     runtime: static

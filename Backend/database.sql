@@ -255,6 +255,33 @@ WHERE NOT EXISTS (
     SELECT 1 FROM servicios existing WHERE existing.nombre = seed.nombre
 );
 
+UPDATE servicios SET
+    descripcion = 'Menús de distintas regiones preparados para reuniones familiares, celebraciones y eventos empresariales.',
+    caracteristicas = E'Menú ajustable al número de invitados\nOpciones de platos tradicionales\nCotización según fecha y cobertura',
+    condiciones = 'La solicitud se confirma con anticipación. El precio depende del menú, el número de personas y el lugar del evento.',
+    precio_desde = 500000.00,
+    imagen_url = 'combo1.jpg',
+    activo = TRUE
+WHERE nombre = 'Catering latinoamericano';
+
+UPDATE servicios SET
+    descripcion = 'Una experiencia para descubrir sabores, ingredientes e historias de la cocina latinoamericana.',
+    caracteristicas = E'Selección de platos regionales\nIdeal para grupos pequeños\nAtención coordinada previamente',
+    condiciones = 'Requiere reserva y confirmación de disponibilidad. La propuesta y su valor se acuerdan con el equipo.',
+    precio_desde = 180000.00,
+    imagen_url = 'restaurante.jpg',
+    activo = TRUE
+WHERE nombre = 'Experiencia gastronómica';
+
+UPDATE servicios SET
+    descripcion = 'Actividad participativa para conocer preparaciones tradicionales y compartir técnicas de cocina.',
+    caracteristicas = E'Talleres para grupos\nRecetas e ingredientes incluidos según cotización\nDuración coordinada con el cliente',
+    condiciones = 'Se agenda con anticipación. La disponibilidad, el lugar y el valor se confirman después de enviar la solicitud.',
+    precio_desde = 150000.00,
+    imagen_url = 'chef.jpg',
+    activo = TRUE
+WHERE nombre = 'Taller de cocina';
+
 DO $$
 DECLARE
     rule RECORD;

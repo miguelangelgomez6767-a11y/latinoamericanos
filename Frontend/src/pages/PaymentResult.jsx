@@ -28,16 +28,18 @@ const PAYMENT_STATES = {
 
 export default function PaymentResult() {
   const [searchParams] = useSearchParams();
-  const [refreshKey, setRefreshKey] = useState(0);
-  const [payment, setPayment] = useState(null);
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(true);
   const reference =
     searchParams.get("reference") ||
     sessionStorage.getItem("wompi_payment_reference");
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [payment, setPayment] = useState(null);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(Boolean(reference));
 
   useEffect(() => {
-    if (!reference) return undefined;
+    if (!reference) {
+      return undefined;
+    }
 
     let active = true;
     let timeoutId;

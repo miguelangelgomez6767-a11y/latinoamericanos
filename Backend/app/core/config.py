@@ -18,6 +18,7 @@ class Settings(BaseSettings):
     SMTP_PASSWORD: Optional[str] = None
     SMTP_FROM_EMAIL: Optional[str] = None
     PASSWORD_RESET_DEV_MODE: bool = False
+    ADMIN_INITIAL_PASSWORD: Optional[str] = None
 
     model_config = SettingsConfigDict(
         env_file=".env",

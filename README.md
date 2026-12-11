@@ -23,6 +23,11 @@ las tablas, aplicar los valores por defecto y cargar los datos iniciales. La con
 PostgreSQL se configura mediante `DATABASE_URL`; no se incluyen credenciales en el
 repositorio.
 
+Para habilitar el panel administrativo en un entorno nuevo, configura
+`ADMIN_INITIAL_PASSWORD` con una contraseña segura. El bootstrap actualiza la cuenta
+`admin@latinoamericanos.com` sin guardar esa contraseña en el repositorio. Cambia la
+contraseña después del primer acceso.
+
 ## Requisitos
 
 - Node.js compatible con Vite 8
