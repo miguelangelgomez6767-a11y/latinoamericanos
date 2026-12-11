@@ -10,6 +10,19 @@ su estado de atención.
 La estructura de datos y sus relaciones están documentadas en
 [docs/modelo-entidad-relacion.md](docs/modelo-entidad-relacion.md).
 
+## Despliegue en Render
+
+- Aplicación web: https://latinoamericanos-web.onrender.com
+- API: https://latinoamericanos-api.onrender.com
+- Documentación Swagger: https://latinoamericanos-api.onrender.com/docs
+- Repositorio: https://github.com/miguelangelgomez6767-a11y/latinoamericanos
+
+El despliegue usa el archivo `render.yaml` para crear el sitio estático y el servicio
+FastAPI. El backend ejecuta `app.db.bootstrap` durante el primer despliegue para crear
+las tablas, aplicar los valores por defecto y cargar los datos iniciales. La conexión
+PostgreSQL se configura mediante `DATABASE_URL`; no se incluyen credenciales en el
+repositorio.
+
 ## Requisitos
 
 - Node.js compatible con Vite 8

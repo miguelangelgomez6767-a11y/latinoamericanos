@@ -145,6 +145,17 @@ CREATE INDEX IF NOT EXISTS ix_solicitudes_servicio_servicio_id
 CREATE INDEX IF NOT EXISTS ix_solicitudes_servicio_usuario_id
     ON solicitudes_servicio(usuario_id);
 
+ALTER TABLE roles ALTER COLUMN creado_en SET DEFAULT CURRENT_TIMESTAMP;
+ALTER TABLE usuarios ALTER COLUMN creado_en SET DEFAULT CURRENT_TIMESTAMP;
+ALTER TABLE password_reset_tokens ALTER COLUMN creado_en SET DEFAULT CURRENT_TIMESTAMP;
+ALTER TABLE platos ALTER COLUMN creado_en SET DEFAULT CURRENT_TIMESTAMP;
+ALTER TABLE pedidos ALTER COLUMN creado_en SET DEFAULT CURRENT_TIMESTAMP;
+ALTER TABLE pagos ALTER COLUMN creado_en SET DEFAULT CURRENT_TIMESTAMP;
+ALTER TABLE pagos ALTER COLUMN actualizado_en SET DEFAULT CURRENT_TIMESTAMP;
+ALTER TABLE mensajes_contacto ALTER COLUMN creado_en SET DEFAULT CURRENT_TIMESTAMP;
+ALTER TABLE servicios ALTER COLUMN creado_en SET DEFAULT CURRENT_TIMESTAMP;
+ALTER TABLE solicitudes_servicio ALTER COLUMN creado_en SET DEFAULT CURRENT_TIMESTAMP;
+
 INSERT INTO roles (nombre, descripcion, activo) VALUES
 ('Administrador', 'Acceso total a usuarios, roles, permisos y catalogos', TRUE),
 ('Empleado', 'Gestion de platos y consulta operativa', TRUE),
